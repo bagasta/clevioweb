@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## ClevioPro Agents Dashboard
 
-## Getting Started
+This repository hosts the ClevioPro Agents dashboard built with Next.js App Router, Tailwind CSS 4, and shadcn/ui components. The app orchestrates onboarding, payments, and LangChain agent management while keeping all sensitive operations on the server.
 
-First, run the development server:
+### Key Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Register/login via backend `/api/v1/auth/*` endpoints with HttpOnly JWT sessions.
+- Midtrans Snap subscription checkout with verified webhook activation and automatic API key provisioning.
+- Agents dashboard with creation, LangChain document uploads (progress + validation), live streaming test runner, and WhatsApp connection workflow (QR + polling).
+- Floating chat widget that proxies conversations to the n8n webhook.
+
+### Prerequisites
+
+- Node.js 18+
+- A PostgreSQL database that exposes the `public.users` and `public.api_keys` tables.
+
+### Environment Variables
+
+Create `.env.local` (already git-ignored) with:
+
+```env
+BACKEND_BASE_URL=...
+MIDTRANS_SNAP_URL=...
+MIDTRANS_BASIC_AUTH=...
+MIDTRANS_SERVER_KEY=...
+DATABASE_URL=postgres://USER:PASSWORD@HOST:PORT/DATABASE
+SITE_TZ=Asia/Jakarta
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Example values are listed in `.env.local`. Adjust credentials before running the app.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Install & Run
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
+The dashboard will be available at http://localhost:3000. Use the onboarding flow to register, pay, and access the protected `/dashboard` area.
 
-To learn more about Next.js, take a look at the following resources:
+### Linting
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run lint
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Project Structure Highlights
 
-## Deploy on Vercel
+- `src/app/api/**` – Server route handlers (auth, payments, agents proxy, WhatsApp, chat webhook).
+- `src/lib/**` – Server utilities for env parsing, DB access, Midtrans helpers, and backend proxies.
+- `src/components/**` – shadcn-style UI components plus feature widgets (agent table, dialogs, floating chat, etc.).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Secrets never leave the server: agents API calls run through Next.js route handlers using stored API keys.
+- The Midtrans webhook is idempotent: replays on already-active users are safely ignored.
+- WhatsApp connection uses the provided API gateway with polling to keep the UI updated.
