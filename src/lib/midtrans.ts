@@ -19,12 +19,21 @@ export function buildMidtransSignature({
 }
 
 export function verifyMidtransSignature(payload: MidtransNotification): boolean {
+  const orderId = payload.order_id?.trim();
+  const statusCode = payload.status_code?.trim();
+  const grossAmount = payload.gross_amount?.trim();
+  const signatureKey = payload.signature_key?.trim().toLowerCase();
+
+  if (!orderId || !statusCode || !grossAmount || !signatureKey) {
+    return false;
+  }
+
   const signature = buildMidtransSignature({
-    orderId: payload.order_id,
-    statusCode: payload.status_code,
-    grossAmount: payload.gross_amount,
+    orderId,
+    statusCode,
+    grossAmount,
   });
-  return signature === payload.signature_key;
+  return signature === signatureKey;
 }
 
 export function resolvePlanCodeFromAmount(amount: string): PlanCode {
